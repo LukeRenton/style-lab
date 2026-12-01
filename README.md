@@ -45,10 +45,6 @@ Three to five rounds usually settle a look. Every round stays in your project un
 - **One thing changes at a time.** Every option uses the same content, so you're voting on the look and nothing else.
 - **Rounds build on each other.** Your loves are pushed further, your nos never come back, and nothing you loved gets taken away to fix something else.
 
-## Where it came from
-
-Every reel, carousel and page on [@lukerenton.ai](https://www.instagram.com/lukerenton.ai/) got its look this way, over 21 rounds: the captions, the colours, the carousels, even the crew of Claudes that edit the reels. This is that lab, made so anyone can run it.
-
 ## What's in here
 
 | | |
