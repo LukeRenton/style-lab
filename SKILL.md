@@ -1,6 +1,6 @@
 ---
 name: style-lab
-description: Find a look by voting on it instead of describing it. Build several versions of the same thing (a video's edit, captions, a homepage, a logo, a slide, a carousel, a palette), put them side by side on a page where the person votes love, maybe or no, read the votes, and build the next round from what they loved until they lock one in. Use it whenever someone has to decide how something should look or feel and can't put it into words ("make it look better", "I don't know what style I want", "give me some options", "it looks generic", "make it feel more premium"), when they ask for a style lab, versions to compare, or a round of options to vote on, and before building something whose look hasn't been decided.
+description: Decide how something should look by voting on versions instead of describing it. Build several versions of the same thing side by side on a page where the person votes love, maybe or no, read the votes, and build the next round from what they loved until they pick one. Mostly for one piece at a time (how this video's edit should look, this hook, this one moment, this slide, this page) and also for a general style that everything follows. Use it whenever someone has to choose how something looks or feels and can't put it into words ("make it look better", "I'm not sure how this should look", "give me some options", "show me a few ways to do this", "it looks generic"), when they ask for a style lab, versions to compare or a round to vote on, and before building something whose look hasn't been decided.
 ---
 
 # Style lab
@@ -9,16 +9,22 @@ People can't describe a style, but they know it when they see it. So don't ask w
 
 The loop: **brief → round → vote → read → next round → lock it in.** Rounds are cheap, so make them often and keep them moving.
 
+It does two jobs, and the first is the common one:
+- **One piece:** how this video's edit should look, how this hook or this moment plays, which take on this slide or this page. The options are that piece, done different ways, and the winner gets built into it. Most labs are this: one round or two, often in the middle of making something.
+- **A general style:** the look everything after follows (your captions, your colours, your type). It takes more rounds, and the winner gets written down as rules.
+
+Which one it is decides how wide to go and where the result goes. If it isn't clear, it's one piece.
+
 ## 1. The brief (short)
 
 Work out from the conversation and their files first, then ask only what's missing, two or three questions at most. A round answers more than a questionnaire.
-- **What's being decided,** and where it'll be seen: a reel on a phone, a homepage on a laptop, a slide on a projector.
+- **What's being decided,** whether it's one piece or a general style, and where it'll be seen: a reel on a phone, a homepage on a laptop, a slide on a projector.
 - **The real content to show it with:** their footage, their words, their product, their logo. Never lorem ipsum, stock photos or a placeholder clip. People judge a look on their own stuff.
 - **What's fixed** (brand colours, a font they love, a platform's size) and anything they already know they hate.
 
 ## 2. A round
 
-- **Round 1 goes wide:** 6 to 10 options in genuinely different directions, with one or two that feel risky. Later rounds go narrower: 3 to 6.
+- **How many:** for one piece, 3 to 6 takes on that piece, built on the piece itself (this video's real clip, this page's real copy), since its look is mostly decided by everything around it. For a general style, round 1 goes wide: 6 to 10 genuinely different directions, with one or two that feel risky. Later rounds go narrower either way.
 - **Change one thing.** Every option shows the same content: the same words, the same footage, the same moments. Only what's being decided changes. If two things vary at once, the vote can't tell you which one they reacted to. Options that move, move on the same beats.
 - **Give each option a letter, a name of one to three words, and a pitch:** one or two plain sentences, for someone with no design vocabulary, saying what it is and why it might work.
 - **Avoid what every AI reaches for:** Inter, Poppins and Montserrat, purple gradients, glassy glows, bouncy springs, word-by-word captions with a yellow active word. If an option looks like a template, replace it.
@@ -73,9 +79,11 @@ When they answer in chat instead (a screenshot, "the second one but bigger", "no
 
 ## 6. Lock it in
 
-When they say "that's it" or "lock it in", or a round comes back with one clear Love and no notes, write the result where future work will follow it: the project's style file (`STYLE.md`, `DESIGN.md`, a theme or tokens file) as concrete values (fonts and sizes, colours, spacing, timings, easing), saying which round it came from. Then build the real thing in that style, and stop the server.
+When they say "that's it" or "lock it in", or a round comes back with one clear Love and no notes, stop the server and put the winner where it belongs:
+- **One piece:** build the winner into it, and note in that piece's own notes (its README, or wherever its plan lives) which option won and what the round taught. It doesn't become a rule for everything else unless they say so.
+- **A general style:** write it into the project's style file (`STYLE.md`, `DESIGN.md`, a theme or tokens file) as concrete values (fonts and sizes, colours, spacing, timings, easing), saying which round it came from, so everything after follows it.
 
-Three to five rounds usually settle a look.
+One piece usually settles in one or two rounds, a general style in three to five.
 
 ## Try it
 
