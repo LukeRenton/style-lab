@@ -1,0 +1,20 @@
+{
+  "title": "Corner Coffee's homepage",
+  "project": "Example",
+  "round": 1,
+  "intro": "An example round, so you can see how a lab works before you run your own. Four takes on the top of a coffee shop's homepage: the same words, the same shop, a different look each. Vote on them, then ask your agent for round 2.",
+  "frame": { "width": 1440, "height": 900 },
+  "sections": [
+    {
+      "id": "hero",
+      "title": "Four directions",
+      "intro": "Same headline, same button, same photo slot. Only the look changes.",
+      "options": [
+        { "id": "a", "name": "Editorial", "pitch": "A magazine cover: huge serif headline, lots of white, one thin rule. Calm and a bit fancy.", "html": "options/a.html" },
+        { "id": "b", "name": "Loud", "pitch": "Big heavy type in the shop's orange, tilted stickers of the menu. It shouts, like a street sign.", "html": "options/b.html" },
+        { "id": "c", "name": "Warm and quiet", "pitch": "Soft cream and brown, rounded type, steam drifting up. Feels like the inside of the shop.", "html": "options/c.html" },
+        { "id": "d", "name": "Menu board", "pitch": "A chalkboard menu: today's coffees and prices up front, the headline smaller. Useful first, pretty second.", "html": "options/d.html" }
+      ]
+    }
+  ]
+}

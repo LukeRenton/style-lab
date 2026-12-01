@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Style lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* The voting page for one round. A neutral dark surround on purpose: whatever the options are
+   (a reel, a website, a logo), they read true against it, and nothing on the page competes with
+   them. Every option gets the same card: the thing itself, its letter, name and pitch, then
+   Love / Maybe / No and a note. The round's content comes from round.json beside it. */
+:root {
+  color-scheme: dark;
+  --bg: #111214; --raised: #191a1d; --raised-2: #212327; --line: #2b2d32;
+  --fg: #ecebe8; --muted: #979aa1; --steel: #767a82;
+  --love: #ff4d3a; --maybe: #e9b04f;
+  --ui: "Schibsted Grotesk", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --side: max(16px, env(safe-area-inset-left, 0px));
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--ui); padding-inline: var(--side); -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1320px; margin: 0 auto; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+/* The head: which round, what it's deciding, how to vote. */
+.masthead { padding-block: 40px 20px; display: grid; gap: 22px; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: end; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.rec { width: 9px; height: 9px; border-radius: 50%; background: var(--love); box-shadow: 0 0 0 4px color-mix(in srgb, var(--love) 22%, transparent); }
+h1 { font: 800 clamp(38px, 6vw, 70px)/.95 var(--ui); letter-spacing: -.035em; margin: 14px 0 0; text-wrap: balance; }
+.lede { margin: 0; max-width: 62ch; font-size: 16px; }
+.how { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; color: var(--muted); max-width: 62ch; }
+.how li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 6px; }
+.how b { color: var(--fg); font-weight: 600; }
+.how .k { font: 500 12px/1.6 var(--mono); }
+
+/* The toolbar: jump to a section, where votes are saved, copy them. */
+.toolbar { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); border-block: 1px solid var(--line); margin-inline: calc(-1 * var(--side)); padding-inline: var(--side); margin-top: 20px; }
+.toolbar .wrap { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; padding-block: 10px; }
+.jump { display: flex; gap: 2px; flex-wrap: wrap; }
+.jump a { color: var(--muted); text-decoration: none; padding: 5px 9px; border-radius: 7px; font-size: 14px; }
+.jump a:hover { color: var(--fg); background: var(--raised-2); }
+.tools { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-left: auto; }
+.count { font: 500 12px/1 var(--mono); color: var(--muted); }
+.status { font: 500 12px/1.3 var(--mono); color: var(--muted); display: flex; align-items: center; gap: 7px; }
+.status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--steel); flex: none; }
+.status[data-mode="file"]::before, .status[data-mode="db"]::before { background: #5fd38a; }
+.status[data-mode="error"]::before { background: var(--love); }
+.chip { display: inline-flex; align-items: center; border: 1px solid var(--fg); background: var(--fg); color: var(--bg); border-radius: 999px; padding: 5px 13px; font-size: 13px; font-weight: 650; white-space: nowrap; }
+
+/* A section: a group of options deciding one thing. */
+section { padding-block: 40px 8px; scroll-margin-top: 64px; }
+.sec-head { display: grid; gap: 6px; margin-bottom: 22px; max-width: 74ch; }
+h2 { font: 750 28px/1.1 var(--ui); letter-spacing: -.02em; margin: 0; }
+.sec-head p { margin: 0; color: var(--muted); }
+.opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--min, 270px)), 1fr)); gap: 36px 24px; }
+.opts[data-shape="square"] { --min: 320px; }
+.opts[data-shape="wide"] { --min: 440px; }
+
+/* An option. */
+.opt { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.stage { position: relative; width: 100%; border-radius: 14px; overflow: hidden; background: #000; box-shadow: 0 0 0 1px var(--line); }
+.opts[data-shape="tall"] .stage { max-width: 400px; }
+.opt[data-verdict="love"] .stage { box-shadow: 0 0 0 2px var(--love); }
+.opt[data-verdict="no"] .stage { opacity: .4; }
+.stage iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #fff; }
+.stage video, .stage img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.over { position: absolute; bottom: 10px; display: flex; gap: 6px; }
+.over.l { left: 10px; } .over.r { right: 10px; }
+.over button, .over a { border: 0; border-radius: 999px; padding: 7px 12px; background: rgba(12,12,14,.74); color: #fff; font: 600 13px/1 var(--ui); text-decoration: none; backdrop-filter: blur(6px); }
+.over [aria-pressed="true"] { background: #fff; color: #111; }
+.meta { display: grid; gap: 10px; }
+.opts[data-shape="tall"] .meta { max-width: 400px; }
+.title { display: flex; align-items: baseline; gap: 10px; }
+.code { font: 500 12px/1 var(--mono); color: var(--muted); border: 1px solid var(--line); border-radius: 5px; padding: 4px 6px; flex: none; }
+h3 { font: 700 19px/1.2 var(--ui); letter-spacing: -.01em; margin: 0; }
+.pitch { margin: 0; color: var(--muted); font-size: 14px; white-space: pre-line; }
+.verdict { display: flex; gap: 6px; }
+.verdict button { flex: 1; border: 1px solid var(--line); background: var(--raised); border-radius: 8px; padding: 8px 0; font-size: 14px; font-weight: 600; }
+.verdict button:hover { background: var(--raised-2); }
+.verdict [data-v="love"][aria-pressed="true"] { background: var(--love); border-color: var(--love); color: #fff; }
+.verdict [data-v="maybe"][aria-pressed="true"] { background: var(--maybe); border-color: var(--maybe); color: #1a1408; }
+.verdict [data-v="no"][aria-pressed="true"] { background: var(--steel); border-color: var(--steel); color: #fff; }
+textarea { width: 100%; resize: vertical; background: var(--raised); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-height: 40px; }
+textarea::placeholder { color: var(--steel); }
+
+.general { display: grid; gap: 10px; max-width: 72ch; padding-bottom: 72px; }
+.general textarea { min-height: 120px; }
+.label { font: 500 12px/1 var(--mono); color: var(--muted); }
+.toast { position: fixed; left: 50%; translate: -50% 0; bottom: max(20px, env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 9px 16px; border-radius: 999px; font-weight: 600; font-size: 14px; z-index: 30; }
+.problem { margin: 60px auto; max-width: 60ch; padding: 20px; border: 1px solid var(--love); border-radius: 12px; }
+
+@media (max-width: 760px) { .masthead { grid-template-columns: minmax(0, 1fr); padding-top: 28px; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(async () => {
+  const h = (tag, attrs = {}, ...kids) => {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === "text") el.textContent = v;
+      else if (k === "class") el.className = v;
+      else el.setAttribute(k, v === true ? "" : v);
+    }
+    for (const kid of kids) if (kid) el.append(kid);
+    return el;
+  };
+  const app = document.getElementById("app");
+
+  /* ------------------------------------------------------------ the round */
+  let R;
+  try {
+    const res = await fetch("round.json", { cache: "no-store" });
+    if (!res.ok) throw new Error(`round.json: ${res.status}`);
+    R = await res.json();
+  } catch (err) {
+    app.append(h("div", { class: "problem" },
+      h("h2", { text: "This round didn't load" }),
+      h("p", { text: `${err.message}. Open the page through the lab's server (node lab/serve.mjs <round folder>), not as a file.` })));
+    return;
+  }
+  const ROUND = R.round ?? 1;
+  const FRAME = R.frame ?? { width: 1080, height: 1920 };
+  const OPTIONS = [];
+  for (const sec of R.sections ?? []) for (const o of sec.options ?? []) OPTIONS.push({ ...o, section: sec.id, frame: o.frame ?? sec.frame ?? FRAME });
+  const byId = Object.fromEntries(OPTIONS.map((o) => [o.id, o]));
+  document.title = `${R.title} · Style lab, round ${ROUND}`;
+
+  /* ---------------------------------------------------------------- votes */
+  // Saved three ways, whichever this page can: to votes.json beside round.json (through the lab's
+  // server, where the agent reads it), to a claude.ai artifact's database, or in this browser only,
+  // with Copy my picks to paste into the chat. Every mode also keeps a copy in this browser.
+  const LS_KEY = `style-lab:${location.pathname}:${R.title}:round-${ROUND}`;
+  const lsGet = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || "{}"); } catch { return {}; } };
+  const lsSet = (v) => { try { localStorage.setItem(LS_KEY, JSON.stringify(v)); } catch { /* storage blocked */ } };
+
+  const Votes = {
+    map: {}, general: "", mode: "local", db: null, timer: 0, saving: false, again: false, listeners: new Set(),
+    async init() {
+      const cached = lsGet();
+      this.map = cached.options || {};
+      this.general = cached.general || "";
+      this.emit();
+      // 1. The lab's server.
+      try {
+        const res = await fetch("api/votes", { cache: "no-store" });
+        if (res.ok && res.headers.get("X-Style-Lab")) {
+          const saved = await res.json();
+          this.mode = "file";
+          if (saved.options && Object.keys(saved.options).length) {
+            this.map = Object.fromEntries(Object.entries(saved.options).filter(([id]) => byId[id]));
+            this.general = saved.general || "";
+            this.keep(); this.emit();
+          } else if (Object.keys(this.map).length || this.general) this.write();
+          return status("file");
+        }
+      } catch { /* not served by the lab */ }
+      // 2. A claude.ai artifact with a database.
+      try {
+        const db = window.claude?.use ? await window.claude.use("db") : null;
+        if (db) {
+          this.db = db; this.mode = "db"; status("db");
+          db.collection("votes").onSnapshot((snap) => {
+            for (const d of snap.docs) if (d.exists && byId[d.id]) {
+              const v = d.data();
+              if (String(v.at || "") >= String(this.map[d.id]?.at || "")) this.map[d.id] = v;
+            }
+            this.keep(); this.emit();
+          }, (err) => status("error", err?.code));
+          db.doc("notes/general").onSnapshot((d) => {
+            if (d.exists && document.activeElement?.id !== "general-note") { this.general = String(d.data().text || ""); this.keep(); this.emit(); }
+          }, () => {});
+          return;
+        }
+      } catch { /* no database here */ }
+      status("local");
+    },
+    keep() { lsSet({ options: this.map, general: this.general }); },
+    emit() { for (const fn of this.listeners) fn(); },
+    get(id) { return this.map[id] || {}; },
+    set(opt, patch, now) {
+      this.map[opt.id] = { ...this.get(opt.id), ...patch, code: opt.code ?? opt.id.toUpperCase(), name: opt.name, section: opt.section, at: new Date().toISOString() };
+      this.keep(); this.emit();
+      if (this.mode === "db") this.db.doc(`votes/${opt.id}`).set(this.map[opt.id]).catch((e) => status("error", e?.code));
+      else this.soon(now ? 0 : 600);
+    },
+    setGeneral(text) {
+      this.general = text; this.keep();
+      if (this.mode === "db") this.db.doc("notes/general").set({ text, at: new Date().toISOString() }).catch(() => {});
+      else this.soon(600);
+    },
+    soon(ms) { if (this.mode !== "file") return; clearTimeout(this.timer); this.timer = setTimeout(() => this.write(), ms); },
+    async write() {
+      if (this.saving) { this.again = true; return; }
+      this.saving = true;
+      const body = { title: R.title, round: ROUND, updated: new Date().toISOString(), options: this.map, general: this.general };
+      try {
+        const res = await fetch("api/votes", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+        status(res.ok ? "file" : "error", res.ok ? "" : res.status);
+      } catch (err) { status("error", "the lab's server stopped"); }
+      this.saving = false;
+      if (this.again) { this.again = false; this.write(); }
+    },
+  };
+
+  /* ----------------------------------------------------------------- page */
+  const how = R.how ?? [
+    "<b>Look at every option first,</b> then come back and vote. Each one is the same thing, done a different way.",
+    "<b>Love, maybe or no</b> on each. Go with your gut: you don't need a reason.",
+    "<b>A note</b> when a detail grabs you or bugs you, even half of one (\"A's colours with C's type\").",
+  ];
+  const howList = h("ul", { class: "how" });
+  how.forEach((line, i) => { const t = h("span"); t.innerHTML = line; howList.append(h("li", {}, h("span", { class: "k", text: String(i + 1) }), t)); });
+
+  app.append(h("div", { class: "wrap" },
+    h("header", { class: "masthead" },
+      h("div", {},
+        h("div", { class: "eyebrow" }, h("span", { class: "rec", "aria-hidden": "true" }), h("span", { text: [`Style lab · round ${ROUND}`, R.project].filter(Boolean).join(" · ") })),
+        h("h1", { text: R.title })),
+      h("div", {}, R.intro && h("p", { class: "lede", text: R.intro }), howList))));
+
+  const jump = h("div", { class: "jump" });
+  const count = h("span", { class: "count" });
+  const statusEl = h("span", { class: "status", id: "status" });
+  const copyBtn = h("button", { class: "chip", type: "button", text: "Copy my picks" });
+  app.append(h("nav", { class: "toolbar", "aria-label": "Sections" }, h("div", { class: "wrap" }, jump, h("div", { class: "tools" }, count, statusEl, copyBtn))));
+
+  const body = h("div", { class: "wrap" });
+  app.append(body);
+
+  const shape = (f) => (f.width / f.height < 0.8 ? "tall" : f.width / f.height > 1.25 ? "wide" : "square");
+  const videos = [];
+  const inView = "IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches
+    ? new IntersectionObserver((es) => { for (const e of es) e.intersectionRatio >= 0.55 ? e.target.play().catch(() => {}) : e.target.pause(); }, { threshold: [0, 0.55] })
+    : null;
+  const fit = new ResizeObserver((es) => {
+    for (const e of es) {
+      const f = e.target.querySelector("iframe");
+      if (f) f.style.transform = `scale(${e.contentRect.width / Number(f.width)})`;
+    }
+  });
+
+  function stage(o) {
+    const f = o.frame;
+    const el = h("div", { class: "stage" });
+    el.style.aspectRatio = `${f.width} / ${f.height}`;
+    if (o.html) {
+      const frame = h("iframe", { src: o.html, width: f.width, height: f.height, loading: "lazy", title: `Option ${o.code ?? o.id}: ${o.name}` });
+      el.append(frame,
+        h("div", { class: "over l" }, (() => { const b = h("button", { type: "button", text: "From the top" }); b.onclick = () => { frame.src = o.html; }; return b; })()),
+        h("div", { class: "over r" }, h("a", { href: o.html, target: "_blank", rel: "noopener", text: "Full size" })));
+      fit.observe(el);
+    } else if (o.video) {
+      const v = h("video", { src: o.video, muted: true, loop: true, playsinline: true, preload: "metadata", "aria-label": `Option ${o.code ?? o.id}: ${o.name}` });
+      v.muted = true;
+      if (inView) inView.observe(v); else v.controls = true;
+      const sound = h("button", { type: "button", "aria-pressed": "false", text: "Sound off" });
+      sound.onclick = () => {
+        for (const x of videos) {
+          const on = x.v === v && v.muted;
+          x.v.muted = !on;
+          x.sound.setAttribute("aria-pressed", String(on));
+          x.sound.textContent = on ? "Sound on" : "Sound off";
+          if (on) { x.v.currentTime = 0; x.v.play().catch(() => {}); }
+        }
+      };
+      const top = h("button", { type: "button", text: "From the top" });
+      top.onclick = () => { v.currentTime = 0; v.play().catch(() => {}); };
+      videos.push({ v, sound });
+      el.append(v, h("div", { class: "over l" }, top), h("div", { class: "over r" }, sound));
+    } else if (o.image) {
+      el.append(h("img", { src: o.image, alt: `Option ${o.code ?? o.id}: ${o.name}`, loading: "lazy" }),
+        h("div", { class: "over r" }, h("a", { href: o.image, target: "_blank", rel: "noopener", text: "Full size" })));
+    }
+    return el;
+  }
+
+  const cards = [];
+  for (const sec of R.sections ?? []) {
+    jump.append(h("a", { href: `#${sec.id}`, text: sec.short ?? sec.title }));
+    const grid = h("div", { class: "opts", "data-shape": shape(sec.frame ?? FRAME) });
+    for (const o of OPTIONS.filter((x) => x.section === sec.id)) {
+      const code = o.code ?? o.id.toUpperCase();
+      const verdict = h("div", { class: "verdict", role: "group", "aria-label": `Your verdict on ${code}` });
+      for (const [v, label] of [["love", "Love"], ["maybe", "Maybe"], ["no", "No"]]) {
+        const b = h("button", { type: "button", "data-v": v, "aria-pressed": "false", text: label });
+        b.onclick = () => Votes.set(o, { verdict: Votes.get(o.id).verdict === v ? null : v }, true);
+        verdict.append(b);
+      }
+      const note = h("textarea", { rows: "2", placeholder: "Note (optional)", "aria-label": `Note on ${code}` });
+      note.oninput = () => Votes.set(o, { note: note.value });
+      const el = h("article", { class: "opt", id: `opt-${o.id}` }, stage(o),
+        h("div", { class: "meta" },
+          h("div", { class: "title" }, h("span", { class: "code", text: code }), h("h3", { text: o.name })),
+          o.pitch && h("p", { class: "pitch", text: o.pitch }), verdict, note));
+      cards.push({ o, el, verdict, note });
+      grid.append(el);
+    }
+    body.append(h("section", { id: sec.id }, h("div", { class: "sec-head" }, h("h2", { text: sec.title }), sec.intro && h("p", { text: sec.intro })), grid));
+  }
+
+  jump.append(h("a", { href: "#notes", text: "Notes" }));
+  const general = h("textarea", { id: "general-note", placeholder: R.notePrompt ?? "Anything else: what's missing, what to mix, something you've seen with the feel you're after." });
+  general.oninput = () => Votes.setGeneral(general.value);
+  body.append(h("section", { id: "notes" },
+    h("div", { class: "sec-head" }, h("h2", { text: "Anything else" }), h("p", { text: "Saved with your votes." })),
+    h("div", { class: "general" }, h("label", { class: "label", for: "general-note", text: "General note" }), general)));
+
+  function render() {
+    let n = 0;
+    for (const { o, el, verdict, note } of cards) {
+      const v = Votes.get(o.id);
+      if (v.verdict) n++;
+      el.dataset.verdict = v.verdict || "";
+      for (const b of verdict.children) b.setAttribute("aria-pressed", String(b.dataset.v === v.verdict));
+      if (document.activeElement !== note && note.value !== (v.note || "")) note.value = v.note || "";
+    }
+    if (document.activeElement !== general && general.value !== Votes.general) general.value = Votes.general;
+    count.textContent = `${n} of ${cards.length} voted`;
+  }
+  Votes.listeners.add(render);
+
+  function status(mode, why) {
+    statusEl.dataset.mode = mode;
+    const r = why ? ` (${why})` : "";
+    statusEl.textContent = mode === "file" ? "Saved · your agent can read your votes"
+      : mode === "db" ? "Saved to this page · Claude can read your votes"
+      : mode === "error" ? `Couldn't save${r} · kept in this browser, use Copy my picks`
+      : "Saved in this browser only · use Copy my picks to send them";
+  }
+
+  /* ------------------------------------------------------------ copy picks */
+  function picksText() {
+    const out = [`STYLE LAB: ${R.title}, round ${ROUND}`, ""];
+    for (const [v, label] of [["love", "LOVE"], ["maybe", "MAYBE"], ["no", "NO"]]) {
+      const items = OPTIONS.filter((o) => Votes.get(o.id).verdict === v);
+      if (!items.length) continue;
+      out.push(`${label}:`);
+      for (const o of items) { const n = Votes.get(o.id).note; out.push(`- ${o.code ?? o.id.toUpperCase()} ${o.name}${n ? `: ${n}` : ""}`); }
+      out.push("");
+    }
+    const notesOnly = OPTIONS.filter((o) => !Votes.get(o.id).verdict && Votes.get(o.id).note);
+    if (notesOnly.length) { out.push("NOTES (no verdict):"); for (const o of notesOnly) out.push(`- ${o.code ?? o.id.toUpperCase()} ${o.name}: ${Votes.get(o.id).note}`); out.push(""); }
+    if (Votes.general.trim()) out.push("GENERAL:", Votes.general.trim());
+    return out.join("\n").trim();
+  }
+  let toastTimer = 0;
+  const toast = (msg) => {
+    document.querySelector(".toast")?.remove();
+    const el = h("div", { class: "toast", role: "status", text: msg });
+    document.body.append(el);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.remove(), 3000);
+  };
+  copyBtn.onclick = () => {
+    const text = picksText();
+    const fallback = () => {
+      document.getElementById("picks-copy")?.remove();
+      const box = h("textarea", { id: "picks-copy", readonly: true, rows: "10", "aria-label": "Your picks" });
+      box.value = text;
+      general.after(box);
+      box.focus(); box.select();
+      toast("Couldn't copy: your picks are selected under the note, copy them by hand");
+    };
+    try { navigator.clipboard.writeText(text).then(() => toast("Copied your picks"), fallback); } catch { fallback(); }
+  };
+
+  render();
+  Votes.init();
+})();
+</script>
+</body>
+</html>
