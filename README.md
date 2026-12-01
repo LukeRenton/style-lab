@@ -37,11 +37,7 @@ Ask in your own words:
 
 Three to five rounds usually settle a look. Every round stays in your project under `style-lab/rounds/`, with its votes and what was decided.
 
-**See it first:** the skill comes with a finished example round. Run this, then open the link it prints:
-
-```
-node ~/.claude/skills/style-lab/lab/serve.mjs ~/.claude/skills/style-lab/example
-```
+**See it first:** it comes with a finished example round. Ask your agent "show me the style lab example" and open the link it gives you. Or run it yourself from the skill's folder: `node lab/serve.mjs example`.
 
 ## Why it works
 
